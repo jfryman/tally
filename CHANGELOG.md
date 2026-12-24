@@ -1,10 +1,6 @@
 # Changelog
 
-## Unreleased
-
-- GitHub search follows all pages and partitions large result sets by creation
-  time. Failed searches keep successful updates and never mark missing items
-  gone from a partial snapshot.
+## v0.2.0 (2026-12-24)
 
 - GitHub source: sign in as a GitHub App (`app: {id, key_file}`). tally makes
   and renews the hour-long, read-only token by itself.
@@ -12,6 +8,9 @@
   flow and hands the key to a file or a command, never to the screen;
   `tally github-app show` prints an App's rights and installations. Guide:
   `docs/github-app.md`.
+- GitHub search follows all pages and partitions large result sets by creation
+  time. Failed searches keep successful updates and never mark missing items
+  gone from a partial snapshot.
 - Fixed: the GitHub source failed with 422 for fine-grained tokens. Issues and
   pull requests are now searched one after the other.
 - Fixed: a token that was replaced in its file was not used until a restart
