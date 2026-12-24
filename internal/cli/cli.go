@@ -42,6 +42,8 @@ Usage: tally [--config FILE] [--server URL] <command> [args]
   digest [-who WHO]     Markdown digest: top 10, waiting, stale, bots, sources
   backup OUT.db         consistent copy of the database (VACUUM INTO) + integrity check
   check FILE.db         integrity check + item count of a database copy
+  github-app create     make a private, read-only GitHub App and put its key away
+  github-app show       an App's rights and where it is installed
   version
 
 Config: --config or $TALLY_CONFIG (default tally.yaml). Server: --server or $TALLY_SERVER.
@@ -73,6 +75,9 @@ func Main(args []string, version string, stdout, stderr io.Writer) int {
 	}
 	if cmd == "check" {
 		return check(cargs, stdout, stderr)
+	}
+	if cmd == "github-app" {
+		return githubApp(cargs, stdout, stderr)
 	}
 	if *srv != "" && isRead(cmd) {
 		return remote(*srv, cmd, cargs, stdout, stderr)

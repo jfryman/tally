@@ -36,6 +36,7 @@ tally --config examples/minimal/tally.yaml next
 
 Container: `ghcr.io/jfryman/tally:<version>` (linux/amd64, linux/arm64; distroless, non-root).
 Config reference: [examples/homelab/tally.yaml](examples/homelab/tally.yaml).
+GitHub without a token to rotate: [docs/github-app.md](docs/github-app.md).
 
 ## Scoring
 

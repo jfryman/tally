@@ -20,6 +20,8 @@ flowchart LR
 | `internal/model` | `Item` and its content `Hash()` (sorted lists, UTC times; derived fields excluded) |
 | `internal/connector` | HTTP client (Link-header pagination, spans), `ParallelMap`, `Prev`, `ErrDisabled` |
 | `internal/connector/{gitlab,github,markdown}` | fetch + pure `Normalize*` functions (fixtures in `testdata/`) |
+| `internal/githubapp` | sign in as a GitHub App (JWT, installation tokens, renewal); create one by the manifest flow |
+| `internal/fakegithub` | stand-in for GitHub's App API, tests only |
 | `internal/normalize` | label conventions -> priority fields; agent MR -> waiting on reviewer/owner; size guess |
 | `internal/score` | `Score`, `Impact`, `Urgency`, `Effort`, `Stale`: pure functions of item, time, weights |
 | `internal/store` | SQLite (modernc, WAL), migrations, `Sync`, `Rescore`, runs, `Backup` (VACUUM INTO) + `Check` |
@@ -56,6 +58,13 @@ Rescored at every sync (due dates move urgency).
 ## Metrics
 
 `tally_sync_last_success_timestamp_seconds{source}`, `tally_sync_last_status{source}`, `tally_sync_failures_total{source}`, `tally_sync_duration_seconds{source}`, `tally_source_items{source}`, `tally_source_enabled{source}`, `tally_items{view}`, `tally_build_info{version}`, plus Go/process collectors.
+
+## Logins
+
+- `connector.Client` asks for the login on **every request** (`Auth`). Connectors live as long as the process, so nothing else notices a renewed token file.
+- GitHub App (`githubapp.App`): a token is renewed when 15 minutes or less are left; if that fails, the last one is used until its end. The key file is read for each new token. Only `Rights` are asked for (metadata, issues, pull requests: read). Without `installation_id` the App must be installed exactly once.
+- `github-app create` (`githubapp.Creator`): a page at an unguessable path with one form -> GitHub -> `created?code=&state=` -> the code is exchanged for the key. The key is thrown away if the App has another owner, a right nobody asked for, or events. It is stored **before** the browser goes on to the installation; if storing fails it stays in memory and a reload tries again. The command is run a second time with `installation_id`.
+- Its errors hold path, status and GitHub's message only: the manifest code is masked, and a store command's output is hidden when it holds a part of the key.
 
 ## Security
 

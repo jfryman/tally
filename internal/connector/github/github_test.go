@@ -3,13 +3,17 @@ package github
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/jfryman/tally/internal/config"
 	"github.com/jfryman/tally/internal/connector"
+	"github.com/jfryman/tally/internal/fakegithub"
 	"github.com/jfryman/tally/internal/model"
 	"github.com/jfryman/tally/internal/testcfg"
 )
@@ -84,5 +88,64 @@ func TestDisabledWithoutToken(t *testing.T) {
 	_, err := New(c, c.Sources[1])
 	if err == nil || !strings.Contains(err.Error(), connector.ErrDisabled.Error()) {
 		t.Fatalf("want disabled, got %v", err)
+	}
+}
+
+// A connector lives as long as tally does, so it must notice a new login.
+func TestLoginIsReadAgain(t *testing.T) {
+	want := "one"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer "+want {
+			http.Error(w, "no", 401)
+			return
+		}
+		_, _ = w.Write([]byte(`{"items":[]}`))
+	}))
+	defer srv.Close()
+	file := filepath.Join(t.TempDir(), "token")
+	write := func(s string) {
+		if err := os.WriteFile(file, []byte(s+"\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("one")
+	g, err := New(testcfg.Config(), config.Source{Name: "github", Kind: "github", URL: srv.URL, Owners: []string{"acme"}, TokenFile: file})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tok := range []string{"one", "two", "three"} {
+		want = tok
+		write(tok)
+		if _, err := g.Fetch(context.Background(), nil); err != nil {
+			t.Fatalf("%s: %v", tok, err)
+		}
+	}
+	write("")
+	if _, err := g.Fetch(context.Background(), nil); !errors.Is(err, config.ErrNoToken) {
+		t.Errorf("empty file: %v", err)
+	}
+}
+
+func TestLoginAsApp(t *testing.T) {
+	f := fakegithub.New(t)
+	file := filepath.Join(t.TempDir(), "key.pem")
+	s := config.Source{Name: "github", Kind: "github", URL: f.URL, Owners: []string{"acme", "other"}, Optional: true, App: &config.GitHubApp{ID: "4242", KeyFile: file}}
+	if _, err := New(testcfg.Config(), s); !errors.Is(err, connector.ErrDisabled) {
+		t.Fatalf("no key yet: %v", err)
+	}
+	if err := os.WriteFile(file, []byte(f.PEM), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	g, err := New(testcfg.Config(), s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if _, err := g.Fetch(context.Background(), nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if f.Minted != 1 {
+		t.Errorf("%d tokens for two syncs", f.Minted)
 	}
 }

@@ -121,14 +121,13 @@ type Connector struct {
 
 // New builds the connector; ErrDisabled when an optional source has no token.
 func New(c *config.Config, s config.Source) (*Connector, error) {
-	tok, err := s.Token()
-	if err != nil {
+	if _, err := s.Token(); err != nil {
 		if s.Optional {
 			return nil, fmt.Errorf("%w: %s: %v", connector.ErrDisabled, s.Name, err)
 		}
 		return nil, fmt.Errorf("%s: token: %w", s.Name, err)
 	}
-	return &Connector{cfg: c, src: s, cl: connector.NewClient(strings.TrimRight(s.URL, "/")+"/api/v4", "PRIVATE-TOKEN", tok)}, nil
+	return &Connector{cfg: c, src: s, cl: connector.NewClient(strings.TrimRight(s.URL, "/")+"/api/v4", "PRIVATE-TOKEN", s.Auth(""))}, nil
 }
 
 // Name is the configured source name.

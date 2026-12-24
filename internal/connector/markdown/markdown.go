@@ -175,14 +175,13 @@ func New(c *config.Config, s config.Source) (*Connector, error) {
 	if s.Dir != "" {
 		return m, nil
 	}
-	tok, err := s.Token()
-	if err != nil {
+	if _, err := s.Token(); err != nil {
 		if s.Optional {
 			return nil, fmt.Errorf("%w: %s: %v", connector.ErrDisabled, s.Name, err)
 		}
 		return nil, fmt.Errorf("%s: token: %w", s.Name, err)
 	}
-	m.cl = connector.NewClient(strings.TrimRight(s.URL, "/")+"/api/v4", "PRIVATE-TOKEN", tok)
+	m.cl = connector.NewClient(strings.TrimRight(s.URL, "/")+"/api/v4", "PRIVATE-TOKEN", s.Auth(""))
 	return m, nil
 }
 

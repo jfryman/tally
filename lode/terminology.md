@@ -14,3 +14,4 @@
 - **bot noise** - items by a configured bot or with a bot title (`Dependency Dashboard`); folded to one line per repo.
 - **next** - top N items that are not bot noise, not blocked, not stale, not ideas.
 - **digest** - the Markdown summary: next 10, waiting on the owner, stale count, bot folds, source status.
+- **App** - a GitHub App: an identity of its own on GitHub, with a private key. Its **installation** on an account decides what it can read; an **installation token** lives one hour.

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- GitHub source: sign in as a GitHub App (`app: {id, key_file}`). tally makes
+  and renews the hour-long, read-only token by itself.
+- `tally github-app create` makes a private, read-only App by GitHub's manifest
+  flow and hands the key to a file or a command, never to the screen;
+  `tally github-app show` prints an App's rights and installations. Guide:
+  `docs/github-app.md`.
+- Fixed: a token that was replaced in its file was not used until a restart
+  (every source with `token_file`).
+
 ## v0.1.0 (2026-12-11)
 
 First release (P0, read-only).

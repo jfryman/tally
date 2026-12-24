@@ -39,6 +39,8 @@ sources:
     owners: [sam-gh]
     token_file: /secrets/github/token   # fine-grained, read-only Issues + Pull requests + Metadata
     optional: true                      # no token yet: skipped, not failed
+    # or sign in as a GitHub App, instead of token_file (docs/github-app.md):
+    # app: {id: "123456", key_file: /secrets/github-app/private_key}
   - name: notes
     kind: markdown                      # plan files in one repo
     url: https://gitlab.lab.example

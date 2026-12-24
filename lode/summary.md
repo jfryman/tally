@@ -19,6 +19,7 @@ tally never writes to a source; every item links back to where it lives.
   scoring with explanations, views, CLI, `serve` (scheduler, /healthz,
   /metrics, read-only API, MCP over streamable HTTP), digest, backup/check,
   OTel tracing (off unless configured).
+- **After v0.1.0 (unreleased, 2026-12-24)**: GitHub App login, `github-app create` and `show`; token files are read on every request.
 - Image `ghcr.io/<owner>/tally`, built by GitHub Actions on `v*` tags.
 - Not yet: OpenClaw-automation and deferred-promise connectors, leases,
   close proposals, webhooks, web view ([plans/README.md](plans/README.md)).

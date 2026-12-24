@@ -3,6 +3,7 @@
 package config
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -71,7 +72,8 @@ type Source struct {
 	Groups        []string `yaml:"groups"`         // empty: everything the token sees
 	HumanActivity string   `yaml:"human_activity"` // "notes" (per-issue notes, cached) or "" (updated_at)
 	// github
-	Owners []string `yaml:"owners"`
+	Owners []string   `yaml:"owners"`
+	App    *GitHubApp `yaml:"app"` // sign in as a GitHub App instead of with a token
 	// markdown
 	Dir       string   `yaml:"dir"`       // filesystem root (plans/... under it)
 	Paths     []string `yaml:"paths"`     // sub-dirs to scan
@@ -79,6 +81,21 @@ type Source struct {
 	Project   string   `yaml:"project"`   // gitlab project holding the files, or "*" for every project
 	GitRef    string   `yaml:"ref"`       // gitlab ref (default HEAD)
 	LinkBase  string   `yaml:"link_base"` // URL prefix for fs files
+}
+
+// GitHubApp is a login as a GitHub App: tally signs with the App's private key
+// and gets tokens that live an hour. Make one with `tally github-app create`.
+type GitHubApp struct {
+	ID             string `yaml:"id"`              // App ID (or client ID)
+	InstallationID string `yaml:"installation_id"` // needed only when the App is installed more than once
+	KeyFile        string `yaml:"key_file"`        // private key, PEM
+}
+
+// Key reads the private key. It is read again for every new token, so a
+// rotated key needs no restart. It never logs it.
+func (a GitHubApp) Key() ([]byte, error) {
+	s, err := secretFile(a.KeyFile)
+	return []byte(s), err
 }
 
 // Load reads and validates the file at path, filling defaults.
@@ -156,6 +173,18 @@ func (c *Config) validate() error {
 		seen[s.Name] = true
 		switch s.Kind {
 		case "gitlab", "github":
+			if s.App == nil {
+				break
+			}
+			if s.Kind != "github" {
+				return fmt.Errorf("config: source %q: app is for kind github only", s.Name)
+			}
+			if s.App.ID == "" || s.App.KeyFile == "" {
+				return fmt.Errorf("config: source %q: app needs id and key_file", s.Name)
+			}
+			if s.TokenFile != "" || s.TokenEnv != "" {
+				return fmt.Errorf("config: source %q has both app and a token: keep one", s.Name)
+			}
 		case "markdown":
 			if s.Dir == "" && s.Project == "" {
 				return fmt.Errorf("config: markdown source %q needs dir or project", s.Name)
@@ -173,22 +202,35 @@ var ErrNoToken = errors.New("no token")
 // Token reads the source's token from token_file or token_env. It never logs it.
 func (s Source) Token() (string, error) {
 	if s.TokenFile != "" {
-		b, err := os.ReadFile(s.TokenFile)
-		if err != nil {
-			if errors.Is(err, os.ErrNotExist) {
-				return "", ErrNoToken
-			}
-			return "", err
-		}
-		if t := strings.TrimSpace(string(b)); t != "" {
-			return t, nil
-		}
-		return "", ErrNoToken
+		return secretFile(s.TokenFile)
 	}
 	if s.TokenEnv != "" {
 		if t := strings.TrimSpace(os.Getenv(s.TokenEnv)); t != "" {
 			return t, nil
 		}
+	}
+	return "", ErrNoToken
+}
+
+// Auth returns the source's token behind prefix, read again on every call: a
+// token that was replaced in its file is used without a restart.
+func (s Source) Auth(prefix string) func(context.Context) (string, error) {
+	return func(context.Context) (string, error) {
+		t, err := s.Token()
+		return prefix + t, err
+	}
+}
+
+func secretFile(path string) (string, error) {
+	b, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return "", ErrNoToken
+	}
+	if err != nil {
+		return "", err
+	}
+	if t := strings.TrimSpace(string(b)); t != "" {
+		return t, nil
 	}
 	return "", ErrNoToken
 }

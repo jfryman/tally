@@ -12,6 +12,7 @@ import (
 
 	"github.com/jfryman/tally/internal/config"
 	"github.com/jfryman/tally/internal/connector"
+	"github.com/jfryman/tally/internal/githubapp"
 	"github.com/jfryman/tally/internal/model"
 	"github.com/jfryman/tally/internal/normalize"
 )
@@ -95,9 +96,14 @@ type Connector struct {
 	cl  *connector.Client
 }
 
-// New builds the connector; ErrDisabled when an optional source has no token.
+// New builds the connector; ErrDisabled when an optional source has no token
+// (or no App key).
 func New(c *config.Config, s config.Source) (*Connector, error) {
-	tok, err := s.Token()
+	auth := s.Auth("Bearer ")
+	_, err := s.Token()
+	if s.App != nil {
+		_, err = s.App.Key()
+	}
 	if err != nil {
 		if s.Optional {
 			return nil, fmt.Errorf("%w: %s: %v", connector.ErrDisabled, s.Name, err)
@@ -108,7 +114,14 @@ func New(c *config.Config, s config.Source) (*Connector, error) {
 	if base == "" {
 		base = DefaultAPI
 	}
-	cl := connector.NewClient(base, "Authorization", "Bearer "+tok)
+	if s.App != nil {
+		app := githubapp.New(base, s.App.ID, s.App.InstallationID, s.App.Key)
+		auth = func(ctx context.Context) (string, error) {
+			tok, err := app.Token(ctx)
+			return "Bearer " + tok, err
+		}
+	}
+	cl := connector.NewClient(base, "Authorization", auth)
 	return &Connector{cfg: c, src: s, cl: cl}, nil
 }
 
