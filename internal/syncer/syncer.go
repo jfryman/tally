@@ -149,6 +149,13 @@ func (s *Syncer) one(ctx context.Context, src config.Source) (*store.Result, err
 	}
 	items, err := conn.Fetch(ctx, prev)
 	if err != nil {
+		var partial *connector.PartialFetchError
+		if len(items) > 0 && errors.As(err, &partial) {
+			now := s.Now()
+			if _, saveErr := s.Store.SyncPartial(ctx, src.Name, items, now, s.Scorer(now)); saveErr != nil {
+				err = errors.Join(err, fmt.Errorf("store partial snapshot: %w", saveErr))
+			}
+		}
 		span.SetStatus(codes.Error, err.Error())
 		return nil, s.fail(ctx, src.Name, started, err)
 	}

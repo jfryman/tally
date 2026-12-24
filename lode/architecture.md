@@ -37,7 +37,7 @@ flowchart LR
 | kind | reads | human activity | notes |
 |---|---|---|---|
 | gitlab | `/issues` + `/merge_requests` (`scope=all`, or per group), state opened | newest human note per issue (`human_activity: notes`), fetched only when `updated_at` moved | `blocking_issues_count` -> unblocks boost; `due_date` -> due |
-| github | `/search/issues?q=user:<owner> is:open archived:false is:<issue or pull-request>`, two searches per owner (≤1000 each); one search for both gets a 422 with a fine-grained token or an App | `updated_at` | optional: no token = disabled, items untouched |
+| github | `/search/issues?q=user:<owner> is:open archived:false is:<issue or pull-request>`, separate kinds per owner; follow Link pagination; split overflowing searches into disjoint creation-time ranges; pace requests to <30/min | `updated_at` | optional: no token = disabled, items untouched |
 | markdown | files under `paths` (top level unless `recursive`), from `dir` or GitLab `project` (`*` = every project) | file mtime / last commit | frontmatter `status impact urgency size blocked_on agent_ok due title`; status "done…" skips the file; "awaiting/needs/for <person>", "for review" -> waiting; "blocked" -> external; refs `group/repo#N` -> links. GitLab blobs cached by blob id across syncs |
 
 ## Scoring
@@ -53,7 +53,10 @@ Rescored at every sync (due dates move urgency).
 
 - `items(key, …, hash, data JSON, first_seen, changed_at, gone_at)`; `links(from_key, to_ref, kind, origin)`; `annotations` (P1); `events` (append-only: added/changed/gone/back); `sync_runs`.
 - Sync per source in one transaction: insert new, update changed (hash differs or was gone), only rescore unchanged, mark missing gone. Two syncs of the same data leave items, links and events byte-identical (test `TestSyncIdempotent`).
-- A failing or disabled source records a run and leaves its items alone.
+- A failing or disabled source records a run and leaves its items alone, except
+  GitHub partial snapshots: returned items are upserted, absent ones are not
+  marked gone, and the source still reports an error (including a range still
+  over the search cap at one second).
 
 ## Metrics
 
