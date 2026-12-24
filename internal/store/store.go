@@ -189,6 +189,15 @@ func (s *Store) Prev(ctx context.Context, source string) (map[string][2]time.Tim
 // items (same hash) are not written, so two syncs of the same data leave the
 // items, links and events tables identical.
 func (s *Store) Sync(ctx context.Context, source string, items []model.Item, now time.Time, score Scorer) (Result, error) {
+	return s.sync(ctx, source, items, now, score, true)
+}
+
+// SyncPartial upserts successfully fetched items without marking missing ones gone.
+func (s *Store) SyncPartial(ctx context.Context, source string, items []model.Item, now time.Time, score Scorer) (Result, error) {
+	return s.sync(ctx, source, items, now, score, false)
+}
+
+func (s *Store) sync(ctx context.Context, source string, items []model.Item, now time.Time, score Scorer, complete bool) (Result, error) {
 	res := Result{Source: source, Items: len(items)}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -270,7 +279,7 @@ func (s *Store) Sync(ctx context.Context, source string, items []model.Item, now
 		}
 	}
 	for k, e := range existing {
-		if seen[k] || e.gone {
+		if !complete || seen[k] || e.gone {
 			continue
 		}
 		res.Gone++

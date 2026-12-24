@@ -170,3 +170,10 @@ func ParallelMap[I, O any](ctx context.Context, n int, in []I, f func(context.Co
 	}
 	return out, errors.Join(errs...)
 }
+
+// PartialFetchError says returned items can be upserted, but absent items
+// cannot be treated as gone because the source snapshot is incomplete.
+type PartialFetchError struct{ Err error }
+
+func (e *PartialFetchError) Error() string { return e.Err.Error() }
+func (e *PartialFetchError) Unwrap() error { return e.Err }

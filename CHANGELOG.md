@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- GitHub search follows all pages and partitions large result sets by creation
+  time. Failed searches keep successful updates and never mark missing items
+  gone from a partial snapshot.
+
 - GitHub source: sign in as a GitHub App (`app: {id, key_file}`). tally makes
   and renews the hour-long, read-only token by itself.
 - `tally github-app create` makes a private, read-only App by GitHub's manifest
