@@ -8,6 +8,8 @@
   flow and hands the key to a file or a command, never to the screen;
   `tally github-app show` prints an App's rights and installations. Guide:
   `docs/github-app.md`.
+- Fixed: the GitHub source failed with 422 for fine-grained tokens. Issues and
+  pull requests are now searched one after the other.
 - Fixed: a token that was replaced in its file was not used until a restart
   (every source with `token_file`).
 

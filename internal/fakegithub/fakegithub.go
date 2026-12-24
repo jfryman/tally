@@ -105,6 +105,10 @@ func (f *Fake) serve(w http.ResponseWriter, r *http.Request) {
 			answer(401, map[string]string{"message": "Bad credentials"})
 			return
 		}
+		if q := r.URL.Query().Get("q"); !strings.Contains(q, "is:issue") && !strings.Contains(q, "is:pull-request") {
+			answer(422, map[string]string{"message": "Query must include 'is:issue' or 'is:pull-request'"})
+			return
+		}
 		answer(200, map[string]any{"total_count": 0, "items": []any{}})
 		return
 	}

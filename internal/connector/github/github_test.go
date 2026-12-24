@@ -65,8 +65,24 @@ func TestFetch(t *testing.T) {
 			http.NotFound(w, r)
 			return
 		}
+		// like GitHub with a fine-grained token: one kind per search
+		q := r.URL.Query().Get("q")
+		pr := strings.Contains(q, "is:pull-request")
+		if pr == strings.Contains(q, "is:issue") {
+			http.Error(w, "Query must include 'is:issue' or 'is:pull-request'", 422)
+			return
+		}
 		b, _ := os.ReadFile("testdata/search.json")
-		_, _ = w.Write(b)
+		var all, out struct {
+			Items []map[string]any `json:"items"`
+		}
+		_ = json.Unmarshal(b, &all)
+		for _, it := range all.Items {
+			if (it["pull_request"] != nil) == pr {
+				out.Items = append(out.Items, it)
+			}
+		}
+		_ = json.NewEncoder(w).Encode(out)
 	}))
 	defer srv.Close()
 	t.Setenv("TALLY_TEST_GH", "gh")
