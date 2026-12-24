@@ -10,7 +10,7 @@
 | [plans/README.md](plans/README.md) | roadmap (P0-P4) and open items |
 | `tmp/` | scratch, never committed |
 
-Outside the lode: [README.md](../README.md), [CHANGELOG.md](../CHANGELOG.md),
+Outside the lode: [README.md](../README.md), [docs/github-app.md](../docs/github-app.md), [CHANGELOG.md](../CHANGELOG.md),
 [SECURITY.md](../SECURITY.md), [examples/](../examples/), `canon/` (the
 maintainer's), workflows in `.github/workflows/` (`ci`, `gitleaks`,
 `canon-guard`, `image`), [Dockerfile](../Dockerfile).

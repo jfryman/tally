@@ -30,19 +30,24 @@ type Prev struct {
 // optional token is absent). The store leaves its items untouched.
 var ErrDisabled = errors.New("source disabled")
 
+// Auth returns the value of the auth header. The client asks for it on every
+// request, so a login that was renewed (a rotated token file, an hour-long
+// GitHub App token) is used without a restart.
+type Auth func(context.Context) (string, error)
+
 // Client is a small JSON HTTP client with bearer auth and pagination.
 type Client struct {
 	HTTP      *http.Client
 	Base      string // API base URL, no trailing slash
 	AuthHdr   string // header name, e.g. "PRIVATE-TOKEN" or "Authorization"
-	AuthValue string
+	Auth      Auth
 	UserAgent string
 	Tracer    string
 }
 
-// NewClient returns a client with a sane timeout.
-func NewClient(base, hdr, val string) *Client {
-	return &Client{HTTP: &http.Client{Timeout: 30 * time.Second}, Base: strings.TrimRight(base, "/"), AuthHdr: hdr, AuthValue: val, UserAgent: "tally"}
+// NewClient returns a client with a sane timeout. auth may be nil.
+func NewClient(base, hdr string, auth Auth) *Client {
+	return &Client{HTTP: &http.Client{Timeout: 30 * time.Second}, Base: strings.TrimRight(base, "/"), AuthHdr: hdr, Auth: auth, UserAgent: "tally"}
 }
 
 var linkNext = regexp.MustCompile(`<([^>]+)>;\s*rel="next"`)
@@ -64,8 +69,12 @@ func (c *Client) Get(ctx context.Context, u string, out any) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if c.AuthValue != "" {
-		req.Header.Set(c.AuthHdr, c.AuthValue)
+	if c.Auth != nil {
+		v, err := c.Auth(ctx)
+		if err != nil {
+			return "", err
+		}
+		req.Header.Set(c.AuthHdr, v)
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", c.UserAgent)

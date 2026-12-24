@@ -12,3 +12,6 @@
 | 2026-12-11 | MCP via `github.com/modelcontextprotocol/go-sdk`, stateless streamable HTTP with JSON responses | the maintained SDK; stateless makes it trivial to curl and to run behind any proxy. |
 | 2026-12-11 | Dependencies: go-sdk (MCP), modernc sqlite, prometheus client_golang, yaml.v3, OpenTelemetry | each is the standard choice for its job; nothing else. |
 | 2026-12-11 | No auth on HTTP/MCP in P0 | read-only data on a trusted network; auth comes with writes (P1+). |
+| 2026-12-24 | GitHub App login in tally itself, next to token files; every user makes a private App of their own | no token left to rotate. One public App would let the key of one installation's owner read every other installation. |
+| 2026-12-24 | The App is created by GitHub's manifest flow; the key goes to a file or a command's input | nobody has to copy or download a key, or tick the rights by hand. Rights to write can't be asked for. |
+| 2026-12-24 | JWT signing with the standard library | one algorithm (RS256), about 20 lines; no new dependency. |
