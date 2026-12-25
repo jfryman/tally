@@ -72,8 +72,9 @@ type Source struct {
 	Groups        []string `yaml:"groups"`         // empty: everything the token sees
 	HumanActivity string   `yaml:"human_activity"` // "notes" (per-issue notes, cached) or "" (updated_at)
 	// github
-	Owners []string   `yaml:"owners"`
-	App    *GitHubApp `yaml:"app"` // sign in as a GitHub App instead of with a token
+	ActivityMonths *int       `yaml:"activity_months"`
+	Owners         []string   `yaml:"owners"`
+	App            *GitHubApp `yaml:"app"` // sign in as a GitHub App instead of with a token
 	// markdown
 	Dir       string   `yaml:"dir"`       // filesystem root (plans/... under it)
 	Paths     []string `yaml:"paths"`     // sub-dirs to scan
@@ -171,6 +172,9 @@ func (c *Config) validate() error {
 			return fmt.Errorf("config: duplicate source %q", s.Name)
 		}
 		seen[s.Name] = true
+		if s.ActivityMonths != nil && (s.Kind != "github" || *s.ActivityMonths < 0) {
+			return fmt.Errorf("config: source %q: activity_months must be nonnegative and GitHub only", s.Name)
+		}
 		switch s.Kind {
 		case "gitlab", "github":
 			if s.App == nil {

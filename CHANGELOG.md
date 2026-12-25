@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- GitHub: omit quiet repositories from work queues by default. See [activity_months and tally quiet](docs/activity.md).
+
 ## v0.2.0 (2026-12-24)
 
 - GitHub source: sign in as a GitHub App (`app: {id, key_file}`). tally makes

@@ -36,6 +36,7 @@ Usage: tally [--config FILE] [--server URL] <command> [args]
   next [-n 10] [-agent] [-source S] [-kind K]
                         top items by score (unblocked, not stale, no bots)
   waiting [WHO]         items waiting on WHO (default: config owner)
+  quiet                 open items omitted for repository inactivity
   stale [-n 25]         no human activity for stale_days, oldest first
   search WORDS...       items matching every word
   show ID               one item (key, ref or URL) with its score explanation
@@ -130,7 +131,7 @@ func Main(args []string, version string, stdout, stderr io.Writer) int {
 
 func isRead(cmd string) bool {
 	switch cmd {
-	case "next", "waiting", "stale", "search", "show", "digest":
+	case "next", "waiting", "stale", "quiet", "search", "show", "digest":
 		return true
 	}
 	return false
@@ -208,7 +209,7 @@ func local(ctx context.Context, app *server.App, cmd string, args []string, stdo
 		}
 		fmt.Fprint(stdout, digest.Show(it))
 		return 0
-	case "next", "waiting", "stale", "search":
+	case "next", "waiting", "stale", "quiet", "search":
 		items, err := app.View(ctx, cmd, v.n, v.who, v.q, views.Filter{AgentOnly: v.agent, Source: v.source, Kind: v.kind})
 		if err != nil {
 			fmt.Fprintln(stderr, "tally:", err)

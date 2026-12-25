@@ -30,6 +30,7 @@ const (
 
 // Item is one unit of open work. Key is stable per source: "<source>:<native id>".
 type Item struct {
+	Quiet   bool   `json:"quiet,omitempty"` // Still open; excluded from work queues.
 	Key     string `json:"key"`
 	Source  string `json:"source"`  // configured source name, e.g. "gitlab"
 	Kind    string `json:"kind"`    // issue | mr | plan | idea

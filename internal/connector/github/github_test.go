@@ -50,6 +50,9 @@ func TestNormalize(t *testing.T) {
 	if is.Kind != model.KindIssue || is.Impact != 3 || is.Size != "S" || is.BlockedOn != "" {
 		t.Errorf("issue %+v", is)
 	}
+	if p.Items[2].User.Type != "Bot" {
+		t.Fatal("missing account type")
+	}
 	if bot := Normalize(c, "github", p.Items[2]); !bot.Bot {
 		t.Error("dependabot PR should be bot noise")
 	}
@@ -59,6 +62,10 @@ func TestFetch(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer gh" {
 			http.Error(w, "no", 401)
+			return
+		}
+		if strings.HasPrefix(r.URL.Path, "/repos/") {
+			_, _ = w.Write([]byte(`{"archived":false,"pushed_at":"2099-01-01T00:00:00Z"}`))
 			return
 		}
 		if r.URL.Path != "/search/issues" || !strings.Contains(r.URL.Query().Get("q"), "user:acme") {

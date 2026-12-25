@@ -13,6 +13,7 @@ import (
 
 // ItemOut is the compact item shape MCP tools return.
 type ItemOut struct {
+	Quiet     bool    `json:"quiet,omitempty"`
 	Key       string  `json:"key"`
 	Ref       string  `json:"ref"`
 	Title     string  `json:"title"`
@@ -35,7 +36,7 @@ type ListOut struct {
 func out(items []model.Item) ListOut {
 	o := ListOut{Count: len(items), Items: make([]ItemOut, 0, len(items))}
 	for _, it := range items {
-		x := ItemOut{Key: it.Key, Ref: it.Ref, Title: it.Title, URL: it.URL, Kind: it.Kind, State: it.State, Score: it.Score, Size: it.Size, AgentOK: it.AgentOK, BlockedOn: it.BlockedOn}
+		x := ItemOut{Quiet: it.Quiet, Key: it.Key, Ref: it.Ref, Title: it.Title, URL: it.URL, Kind: it.Kind, State: it.State, Score: it.Score, Size: it.Size, AgentOK: it.AgentOK, BlockedOn: it.BlockedOn}
 		if it.Due != nil {
 			x.Due = it.Due.Format("2006-01-02")
 		}

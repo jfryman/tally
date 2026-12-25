@@ -36,6 +36,9 @@ func Link(it model.Item) string {
 // Line renders one list entry with its score and tags.
 func Line(it model.Item) string {
 	var tags []string
+	if it.Quiet {
+		tags = append(tags, "quiet")
+	}
 	if it.Size != "" {
 		tags = append(tags, it.Size)
 	}
@@ -73,6 +76,13 @@ func Render(c *config.Config, items []model.Item, runs []store.Run, now time.Tim
 	var b strings.Builder
 	fmt.Fprintf(&b, "# tally digest, %s\n\n", now.UTC().Format("2006-01-02 15:04Z"))
 
+	if quiet := views.Quiet(items); len(quiet) > 0 {
+		repos := map[string]bool{}
+		for _, it := range quiet {
+			repos[it.Source+":"+it.Project] = true
+		}
+		fmt.Fprintf(&b, "Omitted %d open items in %d quiet repos. List with tally quiet.\n\n", len(quiet), len(repos))
+	}
 	next := views.Next(c, items, now, o.Top, views.Filter{})
 	fmt.Fprintf(&b, "## Next %d\n", len(next))
 	for i, it := range next {

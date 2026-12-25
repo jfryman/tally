@@ -24,6 +24,9 @@ type Filter struct {
 func Next(c *config.Config, items []model.Item, now time.Time, n int, f Filter) []model.Item {
 	var out []model.Item
 	for _, it := range items {
+		if it.Quiet {
+			continue
+		}
 		if it.Bot || it.BlockedOn != "" || it.Kind == model.KindIdea || score.Stale(c, it, now) {
 			continue
 		}
@@ -50,6 +53,9 @@ func WaitingOn(c *config.Config, items []model.Item, who string) []model.Item {
 	}
 	var out []model.Item
 	for _, it := range items {
+		if it.Quiet {
+			continue
+		}
 		if !it.Bot && strings.EqualFold(it.BlockedOn, who) {
 			out = append(out, it)
 		}
@@ -62,6 +68,9 @@ func WaitingOn(c *config.Config, items []model.Item, who string) []model.Item {
 func Stale(c *config.Config, items []model.Item, now time.Time) []model.Item {
 	var out []model.Item
 	for _, it := range items {
+		if it.Quiet {
+			continue
+		}
 		if !it.Bot && score.Stale(c, it, now) {
 			out = append(out, it)
 		}
@@ -84,6 +93,9 @@ func Bots(items []model.Item) []Fold {
 	m := map[string]*Fold{}
 	var keys []string
 	for _, it := range items {
+		if it.Quiet {
+			continue
+		}
 		if !it.Bot {
 			continue
 		}
@@ -196,4 +208,15 @@ func limit(s []model.Item, n int) []model.Item {
 		return s[:n]
 	}
 	return s
+}
+
+// Quiet lists open items held out of the normal queues.
+func Quiet(items []model.Item) []model.Item {
+	var out []model.Item
+	for _, it := range items {
+		if it.Quiet {
+			out = append(out, it)
+		}
+	}
+	return out
 }

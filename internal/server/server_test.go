@@ -2,6 +2,9 @@ package server
 
 import (
 	"context"
+	"encoding/json"
+	"github.com/jfryman/tally/internal/digest"
+	"github.com/jfryman/tally/internal/views"
 	"io"
 	"log/slog"
 	"net/http"
@@ -114,5 +117,18 @@ func TestMCPEndToEnd(t *testing.T) {
 	}
 	if s := call("tally_search", map[string]any{"query": "lode"}); !strings.Contains(s, "a/b!2") {
 		t.Errorf("search: %s", s)
+	}
+}
+
+func TestSearchQuiet(t *testing.T) {
+	items := views.Search([]model.Item{{Title: "needle", Quiet: true}, {Title: "other"}}, "needle", 20)
+	if len(items) != 1 || !strings.Contains(digest.List(items), "quiet") {
+		t.Fatalf("search text: %s", digest.List(items))
+	}
+	for _, result := range []any{items, out(items)} {
+		data, err := json.Marshal(result)
+		if err != nil || !strings.Contains(string(data), `"quiet":true`) {
+			t.Fatalf("search JSON: %s (%v)", data, err)
+		}
 	}
 }
