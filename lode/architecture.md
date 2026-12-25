@@ -26,7 +26,7 @@ flowchart LR
 | `internal/score` | `Score`, `Impact`, `Urgency`, `Effort`, `Stale`: pure functions of item, time, weights |
 | `internal/store` | SQLite (modernc, WAL), migrations, `Sync`, `Rescore`, runs, `Backup` (VACUUM INTO) + `Check` |
 | `internal/syncer` | runs every source, records runs, Prometheus sync metrics; one failing source never stops the others |
-| `internal/views` | next / waiting / stale / search / lookup / bot folds / counts |
+| `internal/views` | next / waiting / stale / search (includes marked quiet items) / lookup / bot folds / counts |
 | `internal/digest` | Markdown rendering; every item `[ref](url) title` with escaping |
 | `internal/server` | `serve`: scheduler, HTTP mux, MCP server (go-sdk, stateless streamable HTTP, JSON responses) |
 | `internal/cli` | commands; read views local or `--server` remote |

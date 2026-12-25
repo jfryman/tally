@@ -36,6 +36,9 @@ func Link(it model.Item) string {
 // Line renders one list entry with its score and tags.
 func Line(it model.Item) string {
 	var tags []string
+	if it.Quiet {
+		tags = append(tags, "quiet")
+	}
 	if it.Size != "" {
 		tags = append(tags, it.Size)
 	}

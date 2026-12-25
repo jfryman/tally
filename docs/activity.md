@@ -14,7 +14,8 @@ users in `bots` if GitHub presents them as people.
 
 Quiet items remain open in the database. The digest counts them separately;
 run `tally quiet` or GET `/api/view/quiet` to list them. Direct lookup still
-works. Next, waiting, stale, bot folds and normal search omit them. Source
+works. Next, waiting, stale and bot folds omit them.
+Search includes them, marked `quiet` in text and `"quiet": true` in API and MCP results. Source
 sync counts include them. No tracker changes or database reset are needed.
 
 ## API budget

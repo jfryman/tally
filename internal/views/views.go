@@ -127,9 +127,6 @@ func Search(items []model.Item, q string, n int) []model.Item {
 	words := strings.Fields(strings.ToLower(q))
 	var out []model.Item
 	for _, it := range items {
-		if it.Quiet {
-			continue
-		}
 		hay := strings.ToLower(it.Ref + " " + it.Title + " " + it.Project + " " + strings.Join(it.Labels, " ") + " " + it.Excerpt)
 		ok := len(words) > 0
 		for _, w := range words {
