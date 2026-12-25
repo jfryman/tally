@@ -37,7 +37,7 @@ flowchart LR
 | kind | reads | human activity | notes |
 |---|---|---|---|
 | gitlab | `/issues` + `/merge_requests` (`scope=all`, or per group), state opened | newest human note per issue (`human_activity: notes`), fetched only when `updated_at` moved | `blocking_issues_count` -> unblocks boost; `due_date` -> due |
-| github | `/search/issues?q=user:<owner> is:open archived:false is:<issue or pull-request>`, separate kinds per owner; follow Link pagination; split overflowing searches into disjoint creation-time ranges; pace requests to <30/min | `updated_at` | optional: no token = disabled, items untouched |
+| github | `/search/issues?q=user:<owner> is:open archived:false is:<issue or pull-request>`, separate kinds per owner; follow Link pagination; split overflowing searches into disjoint creation-time ranges; pace search to <30/min; [repository activity](../docs/activity.md) via metadata and recent discussions | `updated_at` | optional: no token = disabled, items untouched |
 | markdown | files under `paths` (top level unless `recursive`), from `dir` or GitLab `project` (`*` = every project) | file mtime / last commit | frontmatter `status impact urgency size blocked_on agent_ok due title`; status "done…" skips the file; "awaiting/needs/for <person>", "for review" -> waiting; "blocked" -> external; refs `group/repo#N` -> links. GitLab blobs cached by blob id across syncs |
 
 ## Scoring

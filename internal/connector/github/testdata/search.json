@@ -9,6 +9,6 @@
    "created_at": "2026-12-05T10:00:00Z", "updated_at": "2026-12-06T10:00:00Z"},
   {"number": 7, "title": "Bump golang.org/x/net from 0.1 to 0.2", "body": "", "state": "open", "draft": false,
    "html_url": "https://github.com/acme/tool/pull/7", "repository_url": "https://api.github.com/repos/acme/tool",
-   "labels": [{"name": "dependencies"}], "user": {"login": "dependabot[bot]"}, "assignees": [],
+   "labels": [{"name": "dependencies"}], "user": {"login": "dependabot[bot]", "type": "Bot"}, "assignees": [],
    "created_at": "2026-12-05T10:00:00Z", "updated_at": "2026-12-06T10:00:00Z", "pull_request": {"html_url": "x"}}
 ]}

@@ -25,6 +25,8 @@ func TestGitHubPartialProgress(t *testing.T) {
 	defer db.DB.Close()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch q := r.URL.Query().Get("q"); {
+		case r.URL.Path == "/repos/example/demo":
+			io.WriteString(w, `{"archived":false,"pushed_at":"2099-01-01T00:00:00Z"}`)
 		case strings.Contains(q, "is:issue"):
 			io.WriteString(w, `{"total_count":1,"items":[{"number":2,"title":"new","repository_url":"https://api.github.com/repos/example/demo"}]}`)
 		case strings.Contains(q, "is:pull-request"):

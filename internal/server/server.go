@@ -147,6 +147,8 @@ func (a *App) View(ctx context.Context, name string, n int, who, q string, f vie
 			who = a.Cfg.Owner
 		}
 		return views.WaitingOn(a.Cfg, items, who), nil
+	case "quiet":
+		return views.Quiet(items), nil
 	case "stale":
 		out := views.Stale(a.Cfg, items, now)
 		if n > 0 && len(out) > n {
@@ -163,7 +165,7 @@ type viewErr string
 
 func (e viewErr) Error() string { return string(e) }
 
-const errUnknownView = viewErr("unknown view (next, waiting, stale, search)")
+const errUnknownView = viewErr("unknown view (next, waiting, stale, quiet, search)")
 
 func (a *App) apiView(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()

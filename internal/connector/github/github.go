@@ -21,6 +21,7 @@ const DefaultAPI = "https://api.github.com"
 
 // User is a GitHub user reference.
 type User struct {
+	Type  string `json:"type"`
 	Login string `json:"login"`
 }
 
@@ -78,6 +79,9 @@ func Normalize(c *config.Config, source string, in Issue) model.Item {
 		it.Assignees = append(it.Assignees, a.Login)
 	}
 	normalize.Apply(c, &it)
+	if in.User.Type == "Bot" {
+		it.Bot = true
+	}
 	return it
 }
 

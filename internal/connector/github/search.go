@@ -46,6 +46,7 @@ func (p *searchPacer) wait(ctx context.Context) error {
 func (g *Connector) Fetch(ctx context.Context, _ map[string]connector.Prev) ([]model.Item, error) {
 	var items []model.Item
 	var failures []error
+	inputs := map[string]Issue{}
 	seen := make(map[string]bool)
 	end := time.Now().Unix()
 	for _, owner := range g.src.Owners {
@@ -55,6 +56,7 @@ func (g *Connector) Fetch(ctx context.Context, _ map[string]connector.Prev) ([]m
 				it := Normalize(g.cfg, g.src.Name, in)
 				if !seen[it.Key] {
 					seen[it.Key] = true
+					inputs[it.Key] = in
 					items = append(items, it)
 				}
 			})
@@ -63,6 +65,11 @@ func (g *Connector) Fetch(ctx context.Context, _ map[string]connector.Prev) ([]m
 			}
 		}
 	}
+	filtered, err := g.classify(ctx, items, inputs, time.Unix(end, 0).UTC())
+	if err != nil {
+		return nil, err
+	}
+	items = filtered
 	if err := errors.Join(failures...); err != nil {
 		return items, &connector.PartialFetchError{Err: err}
 	}
