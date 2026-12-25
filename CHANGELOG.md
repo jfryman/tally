@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 (2026-12-24)
 
-- GitHub: omit quiet repositories from work queues by default. See [activity_months and tally quiet](docs/activity.md).
+- GitHub: omit quiet repositories from work queues by default. Search still finds and marks quiet items. See [activity_months and tally quiet](docs/activity.md).
 
 ## v0.2.0 (2026-12-24)
 
